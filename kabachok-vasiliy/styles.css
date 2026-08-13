@@ -233,7 +233,7 @@ h1 em,h2 em { color: var(--yellow); font-style: normal; }
   .canon-card h3 { margin-top: 30px; }
   .quote-row { grid-template-columns: 1fr 1fr; }
   .quote-row span { padding: 14px 8px; font-size: 12px; }
-  .rating-dashboard { grid-template-columns: 1fr 1fr; gap: 16px; }
+  .rating-dashboard { grid-template-columns: repeat(3,minmax(0,1fr)); gap: 14px; }
   .rating-dashboard__main { grid-column: 1/-1; }
   .metric { padding-left: 0; border-left: 0; border-top: 1px solid var(--line); padding-top: 12px; }
   .filters { grid-template-columns: 1fr 1fr; }
@@ -256,9 +256,9 @@ h1 em,h2 em { color: var(--yellow); font-style: normal; }
 
 @media (max-width: 350px) {
   .brand > span:last-child { display: none; }
-  .filters { grid-template-columns: 1fr; }
   .hero__visual { min-height: 330px; }
   .star { width: 42px; }
+  .card-body h3 { padding-bottom: 2px; overflow: visible; line-height: 1.18; }
   .panel-head { display: grid; }
   .panel-head h3 { padding-right: 0; font-size: 22px; line-height: 1.08; }
   .panel-head > span { width: max-content; }
