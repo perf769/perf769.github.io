@@ -9,7 +9,7 @@ window.KABACHOK_STICKERS = [
   {
     id: 'static:02_yozh_suka', number: 2, slug: '02_yozh_suka', name: 'Ёж сука',
     phrase: 'ЁЖ СУКА', emoji: ['🤬', '😡', '💢'], type: 'static', plunger: true,
-    asset: 'assets/static/02_yozh_suka.webp', description: 'Ярость высшей категории. Вантус уже занесён.'
+    asset: 'assets/static/02_yozh_suka.webp', description: 'Ярость высшей категории. Вантуз уже занесён.'
   },
   {
     id: 'static:03_f_pomyanem', number: 3, slug: '03_f_pomyanem', name: 'F — помянем',
@@ -153,52 +153,52 @@ window.KABACHOK_STICKERS = [
   },
 
   {
-    id: 'animated:02_yozh_suka', number: 31, slug: '02_yozh_suka', name: 'Ёж сука: двойной замах',
+    id: 'animated:02_yozh_suka', number: 31, slug: '02_yozh_suka', name: 'Ёж сука — двойной замах',
     phrase: 'ЁЖ СУКА', emoji: ['🤬', '😡', '💢'], type: 'animated', plunger: true,
     asset: 'assets/animated/02_yozh_suka.webm', poster: 'assets/posters/02_yozh_suka.png', description: 'Вася закипает и дважды рубит вантузом над головой.'
   },
   {
-    id: 'animated:04_ty_rybak', number: 32, slug: '04_ty_rybak', name: 'Ты рыбак: рыба отвечает',
+    id: 'animated:04_ty_rybak', number: 32, slug: '04_ty_rybak', name: 'Ты рыбак? Рыба отвечает',
     phrase: 'ТЫ РЫБАК? ОН РЫБАК.', emoji: ['🎣', '🍺', '😌'], type: 'animated', plunger: true,
     asset: 'assets/animated/04_ty_rybak.webm', poster: 'assets/posters/04_ty_rybak.png', description: 'Улов вылетает из воды, даёт хвостом по щеке и исчезает.'
   },
   {
-    id: 'animated:05_ya_v_tilte', number: 33, slug: '05_ya_v_tilte', name: 'Я в тилте: клавиатуре конец',
+    id: 'animated:05_ya_v_tilte', number: 33, slug: '05_ya_v_tilte', name: 'Я в тилте — клавиатуре конец',
     phrase: 'Я В ТИЛЬТЕ', emoji: ['🤯', '😡', '🎮'], type: 'animated', plunger: true,
     asset: 'assets/animated/05_ya_v_tilte.webm', poster: 'assets/posters/05_ya_v_tilte.png', description: 'Поражение, смятая клавиатура и заслуженное обмякание.'
   },
   {
-    id: 'animated:06_hockey_edition', number: 34, slug: '06_hockey_edition', name: 'Хоккей эдишен: занос',
+    id: 'animated:06_hockey_edition', number: 34, slug: '06_hockey_edition', name: 'Хоккей эдишен — занос',
     phrase: 'ХОККЕЙ ЭДИШЕН!', emoji: ['🏎️', '🏒', '😎'], type: 'animated', plunger: false,
     asset: 'assets/animated/06_hockey_edition.webm', poster: 'assets/posters/06_hockey_edition.png', description: 'Rapid приседает, уходит в занос и возвращается на полосу.'
   },
   {
-    id: 'animated:07_ya_ne_mogu', number: 35, slug: '07_ya_ne_mogu', name: 'Я не могу: окончательно',
+    id: 'animated:07_ya_ne_mogu', number: 35, slug: '07_ya_ne_mogu', name: 'Я не могу — окончательно',
     phrase: 'Я НЕ МОГУ', emoji: ['🫠', '😩', '🛋️'], type: 'animated', plunger: true,
     asset: 'assets/animated/07_ya_ne_mogu.webm', poster: 'assets/posters/07_ya_ne_mogu.png', description: 'Последняя попытка подняться заканчивается обратно на диване.'
   },
   {
-    id: 'animated:12_ya_uzhe_idu', number: 36, slug: '12_ya_uzhe_idu', name: 'Я уже иду: ускорение',
+    id: 'animated:12_ya_uzhe_idu', number: 36, slug: '12_ya_uzhe_idu', name: 'Я уже иду — ускорение',
     phrase: 'Я УЖЕ ИДУ', emoji: ['💨', '⏳', '😅'], type: 'animated', plunger: true,
     asset: 'assets/animated/12_ya_uzhe_idu.webm', poster: 'assets/posters/12_ya_uzhe_idu.png', description: 'Вася ускоряется настолько, насколько позволяет цельное тело.'
   },
   {
-    id: 'animated:15_vantus_reshit', number: 37, slug: '15_vantus_reshit', name: 'Вантус решит: дал сдачи',
+    id: 'animated:15_vantus_reshit', number: 37, slug: '15_vantus_reshit', name: 'Вантус решит — ответный удар',
     phrase: 'ВАНТУС РЕШИТ', emoji: ['🪠', '✨', '😤'], type: 'animated', plunger: true,
-    asset: 'assets/animated/15_vantus_reshit.webm', poster: 'assets/posters/15_vantus_reshit.png', description: 'Вантус вырывается, присасывается к лицу и требует уважения.'
+    asset: 'assets/animated/15_vantus_reshit.webm', poster: 'assets/posters/15_vantus_reshit.png', description: 'Вантуз вырывается, присасывается к лицу и требует уважения.'
   },
   {
-    id: 'animated:22_razneslo', number: 38, slug: '22_razneslo', name: 'Разнесло: волна смеха',
+    id: 'animated:22_razneslo', number: 38, slug: '22_razneslo', name: 'Разнесло — волна смеха',
     phrase: 'БЕЗ НАДПИСИ', emoji: ['🤣', '😂', '💀'], type: 'animated', plunger: false,
     asset: 'assets/animated/22_razneslo.webm', poster: 'assets/posters/22_razneslo.png', description: 'Смех проходит через всё тело, а слёзы летят по сторонам.'
   },
   {
-    id: 'animated:29_chill_na_more', number: 39, slug: '29_chill_na_more', name: 'Чилл на море: большая волна',
+    id: 'animated:29_chill_na_more', number: 39, slug: '29_chill_na_more', name: 'Чилл на море — большая волна',
     phrase: 'БЕЗ НАДПИСИ', emoji: ['😎', '🏖️', '🍹'], type: 'animated', plunger: false,
     asset: 'assets/animated/29_chill_na_more.webm', poster: 'assets/posters/29_chill_na_more.png', description: 'Круг качает, волна накрывает, очки возвращаются на место.'
   },
   {
-    id: 'animated:30_prazdnik', number: 40, slug: '30_prazdnik', name: 'Праздник: из коробки',
+    id: 'animated:30_prazdnik', number: 40, slug: '30_prazdnik', name: 'Праздник из коробки',
     phrase: 'БЕЗ НАДПИСИ', emoji: ['🎉', '🎂', '🥳'], type: 'animated', plunger: false,
     asset: 'assets/animated/30_prazdnik.webm', poster: 'assets/posters/30_prazdnik.png', description: 'Коробка раскрывается, Вася вылетает, конфетти замыкает цикл.'
   }

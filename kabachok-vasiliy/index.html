@@ -5,8 +5,13 @@
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <meta name="robots" content="index,follow">
   <meta name="theme-color" content="#090a12">
-  <meta name="description" content="Презентация стикерпака «Кабачок Василий»: 30 статичных и 10 анимированных стикеров с пятизвёзочной оценкой.">
-  <title>Кабачок Василий — презентация стикерпака</title>
+  <meta name="description" content="Презентация и оценка стикерпака «Кабачок Василий»: 30 статичных и 10 анимированных стикеров.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="ru_RU">
+  <meta property="og:title" content="Кабачок Василий — просмотр и рейтинг">
+  <meta property="og:description" content="30 статичных и 10 анимированных стикеров. Оцени каждый и получи готовый топ.">
+  <meta property="og:url" content="https://perf769.github.io/kabachok-vasiliy/">
+  <title>Кабачок Василий — просмотр и рейтинг</title>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="stylesheet" href="styles.css">
   <script src="data.js" defer></script>
@@ -14,162 +19,116 @@
 </head>
 <body>
   <a class="skip-link" href="#collection">К коллекции</a>
-  <div class="page-glow page-glow--blue" aria-hidden="true"></div>
-  <div class="page-glow page-glow--yellow" aria-hidden="true"></div>
 
   <header class="topbar">
     <nav class="topbar__inner" aria-label="Основная навигация">
       <a class="brand" href="#top" aria-label="Кабачок Василий — наверх">
         <span class="brand__mark" aria-hidden="true">КВ</span>
-        <span class="brand__text">Кабачок<br>Василий</span>
+        <span><b>Кабачок Василий</b><small>стикерпак · 2026</small></span>
       </a>
       <div class="topbar__links">
         <a href="#canon">Канон</a>
-        <a href="#collection">Коллекция</a>
-        <a href="#verdict">Вердикт</a>
+        <a href="#collection">Оценить</a>
+        <a href="#results">Рейтинг</a>
       </div>
-      <span class="preview-pill"><span aria-hidden="true"></span> дружеский показ</span>
+      <a class="topbar__score" href="#results"><b id="navAverage">—</b><span>средняя<br><i id="navProgress">0 / 40</i></span></a>
     </nav>
   </header>
 
   <main id="top">
     <section class="hero section-shell" aria-labelledby="hero-title">
       <div class="hero__copy">
-        <p class="eyebrow"><span>Персональный стикерпак</span><span>2026</span></p>
+        <p class="eyebrow"><span>Персональный стикерпак</span><span>01 / Презентация</span></p>
         <h1 id="hero-title">Кабачок<br><em>Василий</em></h1>
-        <p class="hero__lead">Синий дед, жёлтый ирокез и вантус на все случаи жизни. Тридцать реакций и десять живых мини-сюжетов — собраны для дружеского, но предельно серьёзного жюри.</p>
+        <p class="hero__lead">Синий дед, жёлтый ирокез и вантуз на все случаи жизни. 30 реакций и 10 живых мини-сюжетов — теперь с понятным рейтингом.</p>
         <div class="hero__actions">
-          <a class="button button--primary" href="#collection">Смотреть весь пак <span aria-hidden="true">↓</span></a>
-          <button class="button button--ghost" type="button" data-jump-filter="animated">Только анимации <span aria-hidden="true">↗</span></button>
+          <a class="button button--primary" href="#collection">Оценить стикеры <span aria-hidden="true">↓</span></a>
+          <button class="button button--ghost" type="button" data-jump-filter="animated">Смотреть анимации <span aria-hidden="true">↗</span></button>
         </div>
         <dl class="hero__stats" aria-label="Состав коллекции">
           <div><dt>30</dt><dd>статичных</dd></div>
           <div><dt>10</dt><dd>анимаций</dd></div>
-          <div><dt>1</dt><dd>легенда</dd></div>
+          <div><dt>40</dt><dd>оценок до финиша</dd></div>
         </dl>
       </div>
-
-      <div class="hero__visual" aria-label="Избранные стикеры коллекции">
-        <div class="hero__orbit hero__orbit--one" aria-hidden="true"></div>
-        <div class="hero__orbit hero__orbit--two" aria-hidden="true"></div>
-        <figure class="hero-sticker hero-sticker--main">
-          <img src="assets/static/15_vantus_reshit.webp" alt="Вася со своим фирменным вантузом">
-        </figure>
-        <figure class="hero-sticker hero-sticker--left" aria-hidden="true">
-          <img src="assets/static/29_chill_na_more.webp" alt="">
-        </figure>
-        <figure class="hero-sticker hero-sticker--right" aria-hidden="true">
-          <img src="assets/static/30_prazdnik.webp" alt="">
-        </figure>
-        <p class="hero__stamp" aria-hidden="true"><span>СЕМЬ</span><b>ЭМОЦИЙ</b><span>И ЕЩЁ 33</span></p>
+      <div class="hero__visual" aria-label="Избранные стикеры">
+        <div class="hero__halo" aria-hidden="true"></div>
+        <img class="hero__main" src="assets/static/15_vantus_reshit.webp" alt="Вася с фирменным вантузом">
+        <img class="hero__side hero__side--left" src="assets/static/29_chill_na_more.webp" alt="">
+        <img class="hero__side hero__side--right" src="assets/static/30_prazdnik.webp" alt="">
       </div>
     </section>
 
-    <div class="ticker" aria-label="Главные темы стикерпака">
-      <div class="ticker__track">
-        <span>ВАНТУС</span><i>✦</i><span>DOTA</span><i>✦</i><span>GOTHIC</span><i>✦</i><span>РЫБАЛКА</span><i>✦</i><span>ХОККЕЙ ЭДИШЕН</span><i>✦</i><span>ЕСЛИ СУЖДЕНО</span><i>✦</i>
-        <span aria-hidden="true">ВАНТУС</span><i aria-hidden="true">✦</i><span aria-hidden="true">DOTA</span><i aria-hidden="true">✦</i><span aria-hidden="true">GOTHIC</span><i aria-hidden="true">✦</i><span aria-hidden="true">РЫБАЛКА</span><i aria-hidden="true">✦</i><span aria-hidden="true">ХОККЕЙ ЭДИШЕН</span><i aria-hidden="true">✦</i><span aria-hidden="true">ЕСЛИ СУЖДЕНО</span><i aria-hidden="true">✦</i>
-      </div>
-    </div>
-
     <section class="canon section-shell" id="canon" aria-labelledby="canon-title">
-      <div class="section-heading">
-        <p class="eyebrow"><span>Досье персонажа</span><span>01 / Канон</span></p>
-        <h2 id="canon-title">Кто такой <em>Вася?</em></h2>
+      <div class="section-heading section-heading--split">
+        <div><p class="eyebrow"><span>Канон персонажа</span><span>02 / Вася</span></p><h2 id="canon-title">Узнаваемый<br><em>с первого взгляда</em></h2></div>
+        <p class="section-intro">Цельное тело без ног, тяжёлые мешки под глазами, белые перчатки и вантуз как фирменный аргумент.</p>
       </div>
-
-      <div class="canon__grid">
-        <article class="dossier panel">
-          <div class="dossier__head">
-            <p class="dossier__number">ВАСЯ<br><span>001</span></p>
-            <p class="dossier__status"><span aria-hidden="true"></span> жив, устал, в тилте</p>
-          </div>
-          <dl class="identity-list">
-            <div><dt>Имена</dt><dd>Дед · Кабачок · Вантус · Ваня</dd></div>
-            <div><dt>Палитра</dt><dd>Сине-фиолетовый + жёлтый ирокез</dd></div>
-            <div><dt>Состояние</dt><dd>Красные глаза и мощные мешки под ними</dd></div>
-            <div><dt>Инвентарь</dt><dd>Вантус, удочка, пиво, Skoda Rapid</dd></div>
-          </dl>
-          <p class="dossier__note">Обычных очков нет. Солнцезащитные появляются ровно там, где им положено: на морском чиле.</p>
-        </article>
-
-        <div class="quote-stack" aria-label="Коронные фразы Васи">
-          <blockquote class="quote quote--blue"><span>«</span>Если суждено,<br>то суждено</blockquote>
-          <blockquote class="quote quote--yellow"><span>«</span>Я в тилте</blockquote>
-          <blockquote class="quote quote--red"><span>«</span>Ёж сука</blockquote>
-          <blockquote class="quote quote--light"><span>«</span>Я не могу</blockquote>
-        </div>
-
-        <article class="canon-rules panel">
-          <p class="mini-label">Неподвижные правила</p>
-          <ol>
-            <li><span>01</span><p><b>Цельное тело</b>Округлый силуэт без ног и ступней.</p></li>
-            <li><span>02</span><p><b>Усталый взгляд</b>Краснота может меняться, мешки — никогда.</p></li>
-            <li><span>03</span><p><b>Белые перчатки</b>Мультяшная пластика и чистый контур.</p></li>
-            <li><span>04</span><p><b>Фирменный вантус</b>Не в каждой сцене, но всегда где-то рядом.</p></li>
-          </ol>
-        </article>
+      <div class="canon-grid">
+        <article class="canon-card panel"><span>01</span><h3>Цельный силуэт</h3><p>Округлое сине-фиолетовое тело без ступней и случайных конечностей.</p></article>
+        <article class="canon-card panel"><span>02</span><h3>Усталый взгляд</h3><p>Краснота может меняться. Выраженные двойные мешки остаются всегда.</p></article>
+        <article class="canon-card panel"><span>03</span><h3>Жёлтый ирокез</h3><p>Яркий асимметричный акцент, который хорошо читается даже в 128 px.</p></article>
+        <article class="canon-card panel"><span>04</span><h3>Вантус</h3><p>Не обязан быть в каждой сцене, но остаётся главным атрибутом героя.</p></article>
       </div>
+      <div class="quote-row" aria-label="Коронные фразы"><span>«Если суждено»</span><span>«Я в тилте»</span><span>«Ёж сука»</span><span>«Я не могу»</span></div>
     </section>
 
     <section class="collection section-shell" id="collection" aria-labelledby="collection-title">
-      <div class="section-heading section-heading--collection">
-        <div>
-          <p class="eyebrow"><span>Полная коллекция</span><span>02 / Оценка</span></p>
-          <h2 id="collection-title">Выбирай <em>любимчиков</em></h2>
-          <p class="section-intro">Каждому стикеру можно поставить от одной до пяти звёзд. Оценки сохраняются только в этом браузере.</p>
-        </div>
-
-        <aside class="scoreboard" aria-label="Прогресс оценки">
-          <div class="scoreboard__score"><strong id="averageScore">—</strong><span>/ 5</span></div>
-          <div class="scoreboard__meta">
-            <p>Средняя оценка</p>
-            <p id="ratingProgressText">0 из 40 оценено</p>
-          </div>
-          <div class="scoreboard__bar" id="ratingProgressBar" role="progressbar" aria-label="Оценено стикеров" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span></span></div>
-        </aside>
+      <div class="section-heading section-heading--split">
+        <div><p class="eyebrow"><span>Полная коллекция</span><span>03 / Оценка</span></p><h2 id="collection-title">Ставь оценку.<br><em>Она сохранится</em></h2></div>
+        <p class="section-intro">Нажми от 1 до 5. Балл сразу фиксируется в этом браузере, появляется на карточке и попадает в общий рейтинг ниже.</p>
       </div>
 
-      <div class="filters" aria-label="Фильтры коллекции">
-        <div class="filters__buttons" role="group" aria-label="Показать стикеры">
+      <aside class="rating-dashboard panel" aria-label="Текущий результат">
+        <div class="rating-dashboard__main"><strong id="averageScore">—</strong><span>/ 5<br><b>общая средняя</b></span></div>
+        <div class="metric"><strong id="ratedCount">0</strong><span>оценено</span></div>
+        <div class="metric"><strong id="topCount">0</strong><span>в топе</span></div>
+        <div class="metric"><strong id="reworkCount">0</strong><span>на переделку</span></div>
+        <div class="progress-copy"><span id="ratingProgressText">0 из 40 оценено</span><b id="ratingProgressPercent">0%</b></div>
+        <div class="progress-bar" id="ratingProgressBar" role="progressbar" aria-label="Оценено стикеров" aria-valuemin="0" aria-valuemax="40" aria-valuenow="0"><span></span></div>
+      </aside>
+
+      <div class="collection-tools panel">
+        <div class="filters" role="group" aria-label="Фильтр стикеров">
           <button type="button" class="filter-button is-active" data-filter="all" aria-pressed="true">Все <span>40</span></button>
           <button type="button" class="filter-button" data-filter="static" aria-pressed="false">Статика <span>30</span></button>
           <button type="button" class="filter-button" data-filter="animated" aria-pressed="false">Анимации <span>10</span></button>
-          <button type="button" class="filter-button" data-filter="plunger" aria-pressed="false">С вантузом <span id="plungerCount">—</span></button>
+          <button type="button" class="filter-button" data-filter="unrated" aria-pressed="false">Не оценено <span id="unratedCount">40</span></button>
+          <button type="button" class="filter-button" data-filter="rework" aria-pressed="false">Переделать <span id="reworkFilterCount">0</span></button>
         </div>
-        <p class="filters__count" id="resultCount" aria-live="polite">Показано 40</p>
+        <label class="sort-control">Сортировка<select id="sortSelect"><option value="original">По порядку</option><option value="high">Сначала лучшие</option><option value="low">Сначала слабые</option><option value="unrated">Сначала без оценки</option></select></label>
+        <p class="result-count" id="resultCount" aria-live="polite">Показано 40</p>
       </div>
 
-      <div class="sticker-grid" id="stickerGrid" aria-live="polite"></div>
+      <div class="sticker-grid" id="stickerGrid"></div>
     </section>
 
-    <section class="verdict section-shell" id="verdict" aria-labelledby="verdict-title">
-      <div class="verdict__copy">
-        <p class="eyebrow"><span>Финальный экран</span><span>03 / Вердикт</span></p>
-        <h2 id="verdict-title">Ну что,<br><em>берём в Telegram?</em></h2>
-        <p>Оцени коллекцию, скопируй краткий итог или скачай JSON — оценки можно будет спокойно разобрать после презентации.</p>
+    <section class="results section-shell" id="results" aria-labelledby="results-title">
+      <div class="section-heading section-heading--split">
+        <div><p class="eyebrow"><span>Итоги голосования</span><span>04 / Рейтинг</span></p><h2 id="results-title">Кто в топе,<br><em>а кого переделать</em></h2></div>
+        <p class="section-intro">Таблица обновляется после каждого клика. Пока оценены не все 40, итог считается предварительным.</p>
       </div>
-      <div class="verdict__card panel">
-        <div class="verdict__summary">
-          <span class="mini-label">Твой результат</span>
-          <strong id="verdictAverage">—</strong>
-          <p id="verdictProgress">Пока ни одной оценки</p>
-        </div>
-        <div class="verdict__actions">
-          <button class="button button--primary" id="copySummary" type="button">Скопировать итог</button>
-          <button class="button button--ghost" id="downloadRatings" type="button">Скачать JSON</button>
-          <button class="text-button" id="resetRatings" type="button">Сбросить все оценки</button>
-        </div>
+
+      <div class="results-grid">
+        <article class="leaderboard panel">
+          <div class="panel-head"><div><p class="mini-label">Полный рейтинг</p><h3>От лучших к слабым</h3></div><span id="leaderboardStatus">Нет оценок</span></div>
+          <ol id="leaderboardList" class="leaderboard-list"><li class="empty-state">Поставь первую оценку — здесь появится рейтинг.</li></ol>
+        </article>
+        <aside class="results-side">
+          <article class="distribution panel"><p class="mini-label">Распределение</p><h3>Сколько каких оценок</h3><div id="distributionBars" class="distribution-bars"></div></article>
+          <article class="decision panel"><p class="mini-label">Решение</p><div class="decision-row"><span>Топ</span><b>4,5–5</b></div><div class="decision-row"><span>Готово</span><b>4–4,4</b></div><div class="decision-row"><span>Доработать</span><b>3–3,9</b></div><div class="decision-row"><span>Переделать</span><b>1–2,9</b></div></article>
+        </aside>
+      </div>
+
+      <div class="share-panel panel">
+        <div><p class="mini-label">Передать результат</p><h3>Оценки хранятся локально</h3><p>Друг может скачать JSON или скопировать итог и прислать тебе. Файл содержит все 40 позиций и сохранённые баллы.</p></div>
+        <div class="share-actions"><button class="button button--primary" id="copySummary" type="button">Скопировать итог</button><button class="button button--ghost" id="downloadRatings" type="button">Скачать JSON</button><button class="text-button" id="resetRatings" type="button">Сбросить оценки</button></div>
       </div>
     </section>
   </main>
 
-  <footer class="footer section-shell">
-    <p><b>Кабачок Василий</b><span>Семь эмоций. Один вантус. Ноль обычных очков.</span></p>
-    <a href="#top">Наверх <span aria-hidden="true">↑</span></a>
-  </footer>
-
+  <footer class="footer section-shell"><p><b>Кабачок Василий</b><span>40 стикеров · 10 живых анимаций · 0 обычных очков</span></p><a href="#top">Наверх ↑</a></footer>
   <p class="toast" id="toast" role="status" aria-live="polite" aria-atomic="true"></p>
-  <noscript><p class="noscript">Для фильтров и оценки нужно включить JavaScript. Сами стикеры всё равно доступны в папке assets.</p></noscript>
+  <noscript><p class="noscript">Для оценки и рейтинга нужно включить JavaScript.</p></noscript>
 </body>
 </html>
