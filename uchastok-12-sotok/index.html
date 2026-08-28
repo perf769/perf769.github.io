@@ -1,0 +1,204 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#d9e1df" />
+    <meta name="description" content="Три интерактивных варианта планировки дачного участка 12 соток: дом, баня, беседка, бытовка, сад и зоны отдыха." />
+    <meta property="og:title" content="Три плана дачного участка — 12 соток" />
+    <meta property="og:description" content="Интерактивная схема участка 40 × 30 м для переноса в 3D." />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://perf769.github.io/uchastok-12-sotok/" />
+    <meta property="og:image" content="https://perf769.github.io/uchastok-12-sotok/og.jpg" />
+    <meta property="og:image:width" content="1729" />
+    <meta property="og:image:height" content="910" />
+    <meta property="og:image:alt" content="Акварельный вид дачного участка с домом, баней, беседкой, садом и огородом" />
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta name="twitter:title" content="Три плана дачного участка — 12 соток" />
+    <meta name="twitter:description" content="Интерактивная схема участка 40 × 30 м для переноса в 3D." />
+    <meta name="twitter:image" content="https://perf769.github.io/uchastok-12-sotok/og.jpg" />
+    <title>Три плана дачного участка — 12 соток</title>
+    <link rel="stylesheet" href="./styles.css" />
+  </head>
+  <body>
+    <div class="app-shell">
+      <header class="topbar">
+        <a class="brand" href="../" aria-label="На главную perf769.github.io">
+          <span class="brand-mark">12</span>
+          <span><strong>соток</strong><small>дачный эскиз</small></span>
+        </a>
+        <div class="topbar-title">
+          <h1>План дачного участка</h1>
+          <p>40 × 30 м · въезд с юга · север сверху</p>
+        </div>
+        <div class="topbar-tools" aria-label="Инструменты проекта">
+          <button type="button" data-action="measure" aria-pressed="false"><span aria-hidden="true">↔</span> Линейка</button>
+          <button type="button" data-action="assumptions"><span aria-hidden="true">i</span> Допущения</button>
+          <button type="button" data-action="print"><span aria-hidden="true">↓</span> Печать / PDF</button>
+        </div>
+      </header>
+
+      <main class="workspace" data-dashboard>
+        <aside class="scenario-panel">
+          <div class="panel-heading">
+            <p>Сценарии</p>
+            <h2>Как жить<br />на участке</h2>
+          </div>
+
+          <div class="scenario-list" role="tablist" aria-label="Варианты планировки">
+            <button class="scenario-card is-active" type="button" role="tab" aria-selected="true" data-variant="open-lawn">
+              <span class="scenario-swatch swatch-lawn"></span>
+              <span><small>Вариант 01</small><strong>Большая поляна</strong><em>Самый универсальный</em></span>
+              <b>→</b>
+            </button>
+            <button class="scenario-card" type="button" role="tab" aria-selected="false" data-variant="courtyard">
+              <span class="scenario-swatch swatch-court"></span>
+              <span><small>Вариант 02</small><strong>Камерный двор</strong><em>Больше уюта и защиты</em></span>
+              <b>→</b>
+            </button>
+            <button class="scenario-card" type="button" role="tab" aria-selected="false" data-variant="deep-house">
+              <span class="scenario-swatch swatch-deep"></span>
+              <span><small>Вариант 03</small><strong>Дом в глубине</strong><em>Приватность и перспектива</em></span>
+              <b>→</b>
+            </button>
+          </div>
+
+          <div class="layer-box">
+            <p>Что показывать</p>
+            <div class="layer-grid">
+              <label><input type="checkbox" data-layer="labels" checked /><span>Названия</span></label>
+              <label><input type="checkbox" data-layer="grid" checked /><span>Сетка 1 м</span></label>
+              <label><input type="checkbox" data-layer="setbacks" checked /><span>Отступы</span></label>
+            </div>
+          </div>
+
+          <div class="scenario-tip">
+            <span>Совет</span>
+            <p>Начни с «Большой поляны»: она проще всего переносится в 3D и терпит дальнейшие изменения.</p>
+          </div>
+        </aside>
+
+        <section class="canvas-panel" aria-label="Рабочая карта участка">
+          <header class="canvas-header">
+            <div>
+              <p>Сейчас на экране</p>
+              <h2 data-variant-title>Большая поляна</h2>
+              <span data-variant-subtitle>Простор и самое простое зонирование</span>
+              <div class="view-switch" role="group" aria-label="Вид карты">
+                <button class="is-active" type="button" data-view-mode="plan" aria-pressed="true">Схема</button>
+                <button type="button" data-view-mode="aerial" aria-pressed="false">С высоты</button>
+              </div>
+            </div>
+            <div class="canvas-facts">
+              <span><strong>1 200</strong> м²</span>
+              <span><strong>1 клетка</strong> = 1 м</span>
+              <span><strong data-object-total>9</strong> зон</span>
+            </div>
+          </header>
+
+          <div class="map-viewport" id="map-viewport" data-map-viewport tabindex="0" aria-label="План участка. Удерживайте левую кнопку мыши для перемещения, используйте колесо для масштаба.">
+            <div class="map-watermark" aria-hidden="true">40 × 30</div>
+            <div class="north-mark" aria-hidden="true"><span>С</span><i></i></div>
+            <div class="plan-stage" data-plan-stage>
+              <div class="plot" data-plot></div>
+              <div class="dimension dimension-width"><span>40 м</span></div>
+              <div class="dimension dimension-height"><span>30 м</span></div>
+              <div class="road"><span>улица / подъезд</span></div>
+            </div>
+
+            <div class="map-controls" aria-label="Управление картой">
+              <button type="button" data-action="zoom-out" aria-label="Уменьшить">−</button>
+              <output data-zoom-output aria-live="polite">100%</output>
+              <button type="button" data-action="zoom-in" aria-label="Увеличить">+</button>
+              <button type="button" data-action="fit" aria-label="Показать участок целиком">Вписать</button>
+              <button type="button" data-action="fullscreen" aria-label="Открыть карту на весь экран" aria-controls="map-viewport" aria-expanded="false">На весь экран</button>
+            </div>
+            <div class="map-status" data-map-status>Зажми ЛКМ и двигай · колесо меняет масштаб</div>
+          </div>
+
+          <footer class="canvas-footer">
+            <div class="legend">
+              <span><i class="legend-house"></i>дом</span>
+              <span><i class="legend-bath"></i>баня</span>
+              <span><i class="legend-rest"></i>отдых</span>
+              <span><i class="legend-garden"></i>сад / огород</span>
+            </div>
+            <p>Эскизная схема, не генплан. Нажми на цветной объект — справа появятся размеры и подсказки для 3D.</p>
+          </footer>
+        </section>
+
+        <aside class="inspector-panel" data-detail-drawer aria-hidden="false" aria-label="Инспектор объектов">
+          <div class="inspector-overview">
+            <div class="inspector-heading">
+              <p>Объекты</p>
+              <h2>Что стоит<br />на участке</h2>
+              <span><b data-open-count>00 / 09</b> уже просмотрено</span>
+            </div>
+            <div class="object-index" data-object-rail></div>
+            <figure class="mood-preview">
+              <img src="./overview.webp" alt="Акварельный образ современного дачного участка" />
+              <figcaption><strong>Общий характер</strong><span>Светлое дерево, простые крыши, хвойные и плодовые посадки.</span></figcaption>
+            </figure>
+            <div class="overview-note">
+              <span aria-hidden="true">↗</span>
+              <p><strong>Выбери объект</strong> прямо на карте или в списке — здесь появятся его точные габариты, логика размещения и материалы.</p>
+            </div>
+            <button class="start-tour" type="button" data-action="tour">Начать с дома <span>→</span></button>
+          </div>
+
+          <div class="inspector-detail">
+            <div class="detail-topline">
+              <button type="button" data-action="close-detail">← Ко всем объектам</button>
+              <span data-detail-kicker>Жилая зона</span>
+            </div>
+            <div class="detail-scroll">
+              <div class="detail-title-row">
+                <span class="detail-symbol" data-detail-number>01</span>
+                <h2 data-detail-title>Сезонный дом</h2>
+              </div>
+              <p class="detail-lead" data-detail-lead>Компактный дом ставим ближе к въезду.</p>
+              <div class="metric-row" data-detail-metrics></div>
+              <div class="detail-section">
+                <h3>Почему здесь</h3>
+                <ul data-detail-why></ul>
+              </div>
+              <div class="detail-section">
+                <h3>Заложить в 3D</h3>
+                <ul data-detail-3d></ul>
+              </div>
+              <div class="material-strip" data-detail-materials></div>
+              <div class="detail-actions">
+                <button type="button" data-action="focus-selected">Показать крупнее</button>
+                <button type="button" data-action="copy-link">Скопировать ссылку</button>
+              </div>
+              <button class="next-object" type="button" data-action="next-object">Следующий объект <span>→</span></button>
+            </div>
+          </div>
+        </aside>
+      </main>
+    </div>
+
+    <dialog class="info-dialog" data-info-dialog>
+      <button type="button" class="dialog-close" data-action="close-assumptions" aria-label="Закрыть">×</button>
+      <p class="dialog-kicker">Перед переносом в 3D</p>
+      <h2>Что принято за основу</h2>
+      <div class="info-grid">
+        <div><strong>1 200 м²</strong><span>площадь участка</span></div>
+        <div><strong>40 × 30 м</strong><span>пропорция 4:3</span></div>
+        <div><strong>Юг</strong><span>дорога и въезд</span></div>
+      </div>
+      <p>Схемы концептуальные: точные отступы, пожарные разрывы, расположение септика, скважины и коммуникаций нужно сверить с ГПЗУ, местными ПЗЗ, материалами построек и фактической съёмкой участка.</p>
+      <ul class="rule-list">
+        <li><strong>3 м</strong><span>ориентир от дома до соседней границы для садового участка</span></li>
+        <li><strong>1 м</strong><span>ориентир для прочих хозяйственных построек</span></li>
+        <li><strong>8 м</strong><span>между садовым домом и отдельно стоящей баней</span></li>
+        <li><strong>5 м</strong><span>принятый в эскизе резерв от дороги, не универсальная норма</span></li>
+      </ul>
+      <p class="source-note">Ориентиры показаны по <a href="https://protect.gost.ru/sp/details/70e09445-74d2-4fbc-9c40-0f875dcdc590" target="_blank" rel="noreferrer">СП 53.13330.2019</a> для садовых участков. Для ИЖС параметры берутся из местных ПЗЗ и отражаются в <a href="https://www.consultant.ru/document/cons_doc_LAW_51040/fb76ce1fdb5356574b298a9dcdafcfc8fc6c937b/" target="_blank" rel="noreferrer">ГПЗУ</a>. Пожарные расстояния до соседней застройки зависят от материалов и могут составлять 6–15 м.</p>
+      <button class="dialog-ok" type="button" data-action="close-assumptions">Понятно</button>
+    </dialog>
+
+    <div class="toast" data-toast role="status" aria-live="polite"></div>
+    <script src="./app.js"></script>
+  </body>
+</html>
