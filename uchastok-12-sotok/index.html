@@ -3,32 +3,32 @@
   <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <meta name="theme-color" content="#d9e1df" />
-    <meta name="description" content="Три интерактивных варианта планировки дачного участка 12 соток: дом, баня, беседка, бытовка, сад и зоны отдыха." />
-    <meta property="og:title" content="Три плана дачного участка — 12 соток" />
-    <meta property="og:description" content="Интерактивная схема участка 40 × 30 м для переноса в 3D." />
+    <meta name="theme-color" content="#232a27" />
+    <meta name="description" content="Профессиональный интерактивный планировщик участка 12 соток: три готовых концепции, реалистичные виды сверху и свободная расстановка объектов." />
+    <meta property="og:title" content="Ландшафтная концепция участка — 12 соток" />
+    <meta property="og:description" content="Три готовых сценария и свободная планировка участка 40 × 30 м." />
     <meta property="og:type" content="website" />
     <meta property="og:url" content="https://perf769.github.io/uchastok-12-sotok/" />
     <meta property="og:image" content="https://perf769.github.io/uchastok-12-sotok/og.jpg" />
-    <meta property="og:image:width" content="1729" />
-    <meta property="og:image:height" content="910" />
-    <meta property="og:image:alt" content="Акварельный вид дачного участка с домом, баней, беседкой, садом и огородом" />
+    <meta property="og:image:width" content="1448" />
+    <meta property="og:image:height" content="1086" />
+    <meta property="og:image:alt" content="Реалистичный вид сверху современного дачного участка" />
     <meta name="twitter:card" content="summary_large_image" />
-    <meta name="twitter:title" content="Три плана дачного участка — 12 соток" />
-    <meta name="twitter:description" content="Интерактивная схема участка 40 × 30 м для переноса в 3D." />
+    <meta name="twitter:title" content="Ландшафтная концепция участка — 12 соток" />
+    <meta name="twitter:description" content="Три готовых сценария и свободная планировка участка 40 × 30 м." />
     <meta name="twitter:image" content="https://perf769.github.io/uchastok-12-sotok/og.jpg" />
-    <title>Три плана дачного участка — 12 соток</title>
-    <link rel="stylesheet" href="./styles.css" />
+    <title>Ландшафтная концепция участка — 12 соток</title>
+    <link rel="stylesheet" href="./styles.css?v=4" />
   </head>
   <body>
     <div class="app-shell">
       <header class="topbar">
         <a class="brand" href="../" aria-label="На главную perf769.github.io">
           <span class="brand-mark">12</span>
-          <span><strong>соток</strong><small>дачный эскиз</small></span>
+          <span><strong>соток</strong><small>ландшафтная концепция</small></span>
         </a>
         <div class="topbar-title">
-          <h1>План дачного участка</h1>
+          <h1>Ландшафтный план участка</h1>
           <p>40 × 30 м · въезд с юга · север сверху</p>
         </div>
         <div class="topbar-tools" aria-label="Инструменты проекта">
@@ -42,7 +42,7 @@
         <aside class="scenario-panel">
           <div class="panel-heading">
             <p>Сценарии</p>
-            <h2>Как жить<br />на участке</h2>
+            <h2>Сценарии участка</h2>
           </div>
 
           <div class="scenario-list" role="tablist" aria-label="Варианты планировки">
@@ -60,6 +60,11 @@
               <span class="scenario-swatch swatch-deep"></span>
               <span><small>Вариант 03</small><strong>Дом в глубине</strong><em>Приватность и перспектива</em></span>
               <b>→</b>
+            </button>
+            <button class="scenario-card scenario-card-custom" type="button" role="tab" aria-selected="false" data-variant="custom">
+              <span class="scenario-swatch swatch-custom"></span>
+              <span><small>Вариант 04</small><strong>Свободный план</strong><em>Расставить и изменить самому</em></span>
+              <b>＋</b>
             </button>
           </div>
 
@@ -86,13 +91,13 @@
               <span data-variant-subtitle>Простор и самое простое зонирование</span>
               <div class="view-switch" role="group" aria-label="Вид карты">
                 <button class="is-active" type="button" data-view-mode="plan" aria-pressed="true">Схема</button>
-                <button type="button" data-view-mode="aerial" aria-pressed="false">С высоты</button>
+                <button type="button" data-view-mode="aerial" aria-pressed="false">Фоторендер</button>
               </div>
             </div>
             <div class="canvas-facts">
               <span><strong>1 200</strong> м²</span>
               <span><strong>1 клетка</strong> = 1 м</span>
-              <span><strong data-object-total>9</strong> зон</span>
+              <span><strong data-object-total>9</strong> объектов</span>
             </div>
           </header>
 
@@ -123,7 +128,7 @@
               <span><i class="legend-rest"></i>отдых</span>
               <span><i class="legend-garden"></i>сад / огород</span>
             </div>
-            <p>Эскизная схема, не генплан. Нажми на цветной объект — справа появятся размеры и подсказки для 3D.</p>
+            <p>Концептуальная схема, не рабочий генплан. Размеры и координаты предназначены для переноса в 3D.</p>
           </footer>
         </section>
 
@@ -131,19 +136,30 @@
           <div class="inspector-overview">
             <div class="inspector-heading">
               <p>Объекты</p>
-              <h2>Что стоит<br />на участке</h2>
+              <h2>Состав проекта</h2>
               <span><b data-open-count>00 / 09</b> уже просмотрено</span>
             </div>
             <div class="object-index" data-object-rail></div>
             <figure class="mood-preview">
-              <img src="./overview.webp" alt="Акварельный образ современного дачного участка" />
-              <figcaption><strong>Общий характер</strong><span>Светлое дерево, простые крыши, хвойные и плодовые посадки.</span></figcaption>
+              <img data-overview-image src="./aerial-open-lawn.webp" alt="Реалистичный вид сверху современного дачного участка" />
+              <figcaption><strong data-overview-title>Материалы и посадки</strong><span>Графитовый фальц, натуральное дерево, гравий и растения средней полосы.</span></figcaption>
             </figure>
             <div class="overview-note">
               <span aria-hidden="true">↗</span>
-              <p><strong>Выбери объект</strong> прямо на карте или в списке — здесь появятся его точные габариты, логика размещения и материалы.</p>
+              <p><strong>Выбери объект</strong> на плане или в списке: здесь появятся габариты, привязка и рекомендации для 3D.</p>
             </div>
-            <button class="start-tour" type="button" data-action="tour">Начать с дома <span>→</span></button>
+            <button class="start-tour" type="button" data-action="tour">Открыть дом на плане <span>→</span></button>
+          </div>
+
+          <div class="custom-builder" id="custom-builder" data-custom-builder hidden>
+            <div class="custom-builder-heading">
+              <p>Свободная планировка</p>
+              <h2>Соберите свой вариант</h2>
+              <span>Добавляйте объекты, двигайте их мышью и задавайте ширину и длину.</span>
+              <button class="custom-panel-toggle" type="button" data-action="custom-panel-toggle" aria-controls="custom-builder" aria-expanded="false">Объекты и размеры ↑</button>
+            </div>
+            <div class="custom-catalog" data-custom-catalog></div>
+            <div class="custom-editor" data-custom-editor></div>
           </div>
 
           <div class="inspector-detail">
@@ -199,6 +215,6 @@
     </dialog>
 
     <div class="toast" data-toast role="status" aria-live="polite"></div>
-    <script src="./app.js"></script>
+    <script src="./app.js?v=4"></script>
   </body>
 </html>

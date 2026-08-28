@@ -138,12 +138,44 @@
       trees: [[5,8],[8,9],[5,12],[8,14],[5,16]],
       gates: [{x:30,w:9,label:'въезд'},{x:20,w:1,label:'калитка'}],
       firepit: { x:14, y:12, r:2.2 }
+    },
+    'custom': {
+      title:'Свободная планировка', subtitle:'Добавляй объекты и расставляй их прямо на участке',
+      objects: [], paths: [], trees: [],
+      gates: [{x:1.5,w:8.5,label:'въезд'},{x:10.6,w:1,label:'калитка'}],
+      firepit: null
     }
   };
 
+  const STORAGE_KEY = 'uchastok-12-sotok-planner-v1';
+  const aerialPhotos = {
+    'open-lawn':'./aerial-open-lawn.webp',
+    'courtyard':'./aerial-courtyard.webp',
+    'deep-house':'./aerial-deep-house.webp'
+  };
+  const accessoryOwners = { terrace:'house', 'bath-deck':'bath', 'service-yard':'shed' };
+  const customDefaults = {
+    house:   { id:'house', detail:'house', type:'object-house', label:'Сезонный дом', dims:'9 × 7 м', x:11, y:3, w:9, h:7, placed:false },
+    bath:    { id:'bath', detail:'bath', type:'object-bath', label:'Баня', dims:'6 × 5 м', x:31, y:22, w:6, h:5, placed:false },
+    gazebo:  { id:'gazebo', detail:'gazebo', type:'object-gazebo', label:'Беседка', dims:'5 × 4 м', x:19, y:13, w:5, h:4, placed:false },
+    shed:    { id:'shed', detail:'shed', type:'object-shed', label:'Бытовка', dims:'4 × 3 м', x:34, y:3, w:4, h:3, placed:false },
+    parking: { id:'parking', detail:'parking', type:'zone-parking', label:'Парковка', dims:'7,5 × 5 м', x:3, y:1, w:7.5, h:5, placed:false },
+    lawn:    { id:'lawn', detail:'lawn', type:'zone-lawn', label:'Поляна', dims:'14 × 10 м', x:13, y:8, w:14, h:10, placed:false },
+    garden:  { id:'garden', detail:'garden', type:'zone-garden', label:'Огород / теплица', dims:'7 × 8 м', x:31, y:10, w:7, h:8, placed:false },
+    orchard: { id:'orchard', detail:'orchard', type:'zone-orchard', label:'Плодовый сад', dims:'10 × 6 м', x:4, y:21, w:10, h:6, placed:false },
+    firepit: { id:'firepit', detail:'firepit', type:'firepit', shape:'circle', label:'Костровая', dims:'Ø 4,2 м', x:23, y:18, w:4.2, h:4.2, placed:false }
+  };
+  const customSizeLimits = {
+    house:[4,15], bath:[3,10], gazebo:[2.5,10], shed:[2,8], parking:[2.5,15],
+    lawn:[3,30], garden:[2,20], orchard:[3,30], firepit:[2,8]
+  };
+
   const state = {
-    variant:'open-lawn', active:null, scale:1, x:0, y:0, drag:null,
-    viewMode:'plan', measureMode:false, measurePoints:[], suppressClick:false, seen:new Set()
+    variant:'open-lawn', active:null, customSelected:null, scale:1, x:0, y:0, drag:null,
+    viewMode:'plan', viewModeRequest:0, measureMode:false, measurePoints:[], suppressClick:false,
+    seenByVariant: Object.fromEntries(Object.keys(variants).map(id => [id, new Set()])),
+    hiddenByVariant: Object.fromEntries(Object.keys(variants).map(id => [id, new Set()])),
+    customLayout: Object.fromEntries(Object.entries(customDefaults).map(([id, object]) => [id, { ...object }]))
   };
   const dashboard = document.querySelector('[data-dashboard]');
   const viewport = document.querySelector('[data-map-viewport]');
@@ -154,11 +186,88 @@
   const zoomOutput = document.querySelector('[data-zoom-output]');
   const toast = document.querySelector('[data-toast]');
   const mapStatus = document.querySelector('[data-map-status]');
+  const overview = document.querySelector('.inspector-overview');
+  const customBuilder = document.querySelector('[data-custom-builder]');
+  const customCatalog = document.querySelector('[data-custom-catalog]');
+  const customEditor = document.querySelector('[data-custom-editor]');
+  const customPanelToggle = document.querySelector('[data-action="custom-panel-toggle"]');
 
   const pctX = value => `${value / SITE.width * 100}%`;
   const pctY = value => `${value / SITE.height * 100}%`;
   const objectStyle = object => `left:${pctX(object.x)};top:${pctY(SITE.height - object.y - object.h)};width:${pctX(object.w)};height:${pctY(object.h)}`;
   const buttonClass = object => object.type.startsWith('zone-') ? 'map-zone' : 'map-object';
+  const visibilityIcon = visible => `<svg class="visibility-icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M2.5 12s3.5-6 9.5-6 9.5 6 9.5 6-3.5 6-9.5 6-9.5-6-9.5-6Z"/><circle cx="12" cy="12" r="2.8"/>${visible ? '' : '<path class="visibility-slash" d="m4 4 16 16"/>'}</svg>`;
+
+  const normalizeVariantId = id => id === 'free-layout' ? 'custom' : id;
+  const isCustomVariant = () => state.variant === 'custom';
+  const hiddenObjects = (variantId = state.variant) => state.hiddenByVariant[variantId] || new Set();
+  const isObjectVisible = id => isCustomVariant()
+    ? Boolean(state.customLayout[id]?.placed)
+    : !hiddenObjects().has(id);
+
+  function getVariantObjects() {
+    if (isCustomVariant()) return Object.values(state.customLayout).filter(object => object.placed);
+    return variants[state.variant].objects;
+  }
+
+  function getObjectRecord(id) {
+    if (isCustomVariant()) return state.customLayout[id]?.placed ? state.customLayout[id] : null;
+    const object = variants[state.variant].objects.find(item => item.detail === id);
+    if (object) return object;
+    const fire = id === 'firepit' ? variants[state.variant].firepit : null;
+    if (!fire) return null;
+    return {
+      id:'firepit', detail:'firepit', type:'firepit', shape:'circle', label:'Костровая',
+      dims:`Ø ${String(fire.r * 2).replace('.', ',')} м`,
+      x:fire.x - fire.r, y:fire.y - fire.r, w:fire.r * 2, h:fire.r * 2, r:fire.r
+    };
+  }
+
+  function clampCustomObject(object) {
+    object.x = Math.max(0, Math.min(SITE.width - object.w, Number(object.x) || 0));
+    object.y = Math.max(0, Math.min(SITE.height - object.h, Number(object.y) || 0));
+    return object;
+  }
+
+  function restorePlannerState() {
+    try {
+      const stored = JSON.parse(localStorage.getItem(STORAGE_KEY) || 'null');
+      if (!stored || typeof stored !== 'object') return;
+      Object.entries(stored.hidden || {}).forEach(([variantId, ids]) => {
+        if (!state.hiddenByVariant[variantId] || !Array.isArray(ids)) return;
+        state.hiddenByVariant[variantId] = new Set(ids.filter(id => details[id]));
+      });
+      Object.entries(stored.custom || {}).forEach(([id, saved]) => {
+        if (!customDefaults[id] || !saved || typeof saved !== 'object') return;
+        const [min,max] = customSizeLimits[id] || [1,20];
+        const w = Math.max(min, Math.min(Math.min(max, SITE.width), Number(saved.w) || customDefaults[id].w));
+        const h = Math.max(min, Math.min(Math.min(max, SITE.height), Number(saved.h) || customDefaults[id].h));
+        const object = { ...customDefaults[id], x:Number(saved.x), y:Number(saved.y), w, h, placed:Boolean(saved.placed) };
+        state.customLayout[id] = clampCustomObject(object);
+      });
+    } catch {
+      // Private browsing and stale local data must not break the planner.
+    }
+  }
+
+  function savePlannerState() {
+    try {
+      const hidden = Object.fromEntries(Object.entries(state.hiddenByVariant).map(([id, values]) => [id, [...values]]));
+      const custom = Object.fromEntries(Object.entries(state.customLayout).map(([id, object]) => [id, {
+        x:object.x, y:object.y, w:object.w, h:object.h, placed:Boolean(object.placed)
+      }]));
+      localStorage.setItem(STORAGE_KEY, JSON.stringify({ version:1, hidden, custom }));
+    } catch {
+      showToast('Не удалось сохранить раскладку в этом браузере');
+    }
+  }
+
+  function getVisibleObjectIds() {
+    if (isCustomVariant()) return Object.keys(details).filter(id => state.customLayout[id]?.placed);
+    const present = new Set(variants[state.variant].objects.map(item => item.detail).filter(Boolean));
+    if (variants[state.variant].firepit) present.add('firepit');
+    return Object.keys(details).filter(id => present.has(id) && !hiddenObjects().has(id));
+  }
 
   function renderMap() {
     const variant = variants[state.variant];
@@ -167,20 +276,35 @@
     const visibleLayers = [...document.querySelectorAll('[data-layer]')]
       .filter(input => input.checked)
       .map(input => `show-${input.dataset.layer}`);
-    plot.className = `plot ${visibleLayers.join(' ')}${state.viewMode === 'aerial' ? ' is-aerial' : ''}`;
-    plot.innerHTML = '<div class="setback-layer" aria-hidden="true"><i class="setback-house"></i><i class="setback-outbuildings"></i></div>';
+    dashboard.classList.toggle('is-custom-variant', isCustomVariant());
+    plot.className = `plot ${visibleLayers.join(' ')}${state.viewMode === 'aerial' ? ' is-aerial' : ''}${isCustomVariant() ? ' is-custom is-custom-layout' : ''}`;
+    const aerialPhoto = aerialPhotos[state.variant];
+    plot.innerHTML = `${aerialPhoto ? `<img class="aerial-photo" src="${aerialPhoto}" alt="" aria-hidden="true" draggable="false">` : ''}<div class="setback-layer" aria-hidden="true"><i class="setback-house"></i><i class="setback-outbuildings"></i></div>`;
+    const overviewImage = document.querySelector('[data-overview-image]');
+    const overviewTitle = document.querySelector('[data-overview-title]');
+    if (overviewImage && aerialPhoto) overviewImage.src = aerialPhoto;
+    if (overviewTitle && aerialPhoto) overviewTitle.textContent = `Вид с высоты · ${variant.title}`;
 
     variant.paths.forEach(points => renderPath(points));
-    variant.objects.forEach(object => {
-      const el = document.createElement(object.detail ? 'button' : 'div');
-      el.className = `${buttonClass(object)} ${object.type}`;
+    getVariantObjects().forEach(object => {
+      const owner = accessoryOwners[object.id];
+      if (owner && hiddenObjects().has(owner)) return;
+      if (object.detail && !isObjectVisible(object.detail)) return;
+      const interactive = Boolean(object.detail);
+      const el = document.createElement(interactive ? 'button' : 'div');
+      const mapClass = object.shape === 'circle' ? 'firepit' : buttonClass(object);
+      el.className = `${mapClass} ${object.type}${isCustomVariant() ? ' is-draggable' : ''}`;
       el.style.cssText = objectStyle(object);
       el.dataset.object = object.detail || '';
-      if (object.detail) {
+      if (isCustomVariant() && interactive) el.dataset.customObject = object.detail;
+      if (interactive) {
         el.type = 'button';
-        el.setAttribute('aria-label', `${object.label}. Открыть описание`);
-        el.innerHTML = `<span class="hotspot-number">${details[object.detail].number}</span><span class="object-label">${object.label}${object.dims ? `<small>${object.dims}</small>` : ''}</span>`;
-        el.addEventListener('click', () => openDetail(object.detail));
+        el.setAttribute('aria-label', isCustomVariant()
+          ? `${object.label}. Открыть описание; удерживайте и перетаскивайте для перемещения`
+          : `${object.label}. Открыть описание`);
+        const dimensions = isCustomVariant() ? `${formatDecimal(object.w)} × ${formatDecimal(object.h)} м` : object.dims;
+        el.innerHTML = `${isCustomVariant() ? '<span class="drag-handle" aria-hidden="true">⠿</span>' : ''}<span class="hotspot-number">${details[object.detail].number}</span><span class="object-label">${object.label}${dimensions ? `<small>${dimensions}</small>` : ''}</span>`;
+        el.addEventListener('click', () => isCustomVariant() ? selectCustomObject(object.detail) : openDetail(object.detail));
       } else {
         el.innerHTML = `<span class="object-label">${object.label}</span>`;
       }
@@ -204,17 +328,14 @@
       plot.append(gate);
     });
 
-    if (variant.firepit) {
-      const fire = variant.firepit;
+    if (variant.firepit && !hiddenObjects().has('firepit')) {
+      const fire = getObjectRecord('firepit');
       const el = document.createElement('button');
       el.type = 'button';
       el.className = 'firepit';
       el.dataset.object = 'firepit';
       el.setAttribute('aria-label', 'Костровая. Открыть описание');
-      el.style.left = pctX(fire.x - fire.r);
-      el.style.top = pctY(SITE.height - fire.y - fire.r);
-      el.style.width = pctX(fire.r * 2);
-      el.style.height = pctY(fire.r * 2);
+      el.style.cssText = objectStyle(fire);
       el.innerHTML = `<span class="hotspot-number">${details.firepit.number}</span><span class="object-label">Костровая</span>`;
       el.addEventListener('click', () => openDetail('firepit'));
       plot.append(el);
@@ -245,84 +366,338 @@
   }
 
   function renderRail() {
+    const custom = isCustomVariant();
+    if (overview) overview.hidden = custom;
+    if (customBuilder) customBuilder.hidden = !custom;
+    rail.innerHTML = '';
+    rail.classList.remove('is-custom-toolbox');
+    if (custom) {
+      renderCustomBuilder();
+      const totalOutput = document.querySelector('[data-object-total]');
+      if (totalOutput) totalOutput.textContent = String(getVisibleObjectIds().length);
+      updateCounter();
+      return;
+    }
     const present = new Set(variants[state.variant].objects.map(item => item.detail).filter(Boolean));
     if (variants[state.variant].firepit) present.add('firepit');
-    rail.innerHTML = '';
     Object.entries(details).filter(([id]) => present.has(id)).forEach(([id, detail]) => {
+      const visible = !hiddenObjects().has(id);
+      const row = document.createElement('div');
+      row.className = `rail-row ${visible ? 'is-visible is-placed' : 'is-hidden'}`;
+      row.dataset.objectId = id;
       const button = document.createElement('button');
-      button.className = 'rail-item';
+      button.className = `rail-item${visible ? '' : ' is-hidden-on-map'}`;
       button.type = 'button';
       button.dataset.object = id;
       button.innerHTML = `<span>${detail.number}</span><strong>${detail.short}</strong>`;
+      button.disabled = !visible;
+      button.setAttribute('aria-disabled', String(!visible));
       button.addEventListener('click', () => openDetail(id));
-      rail.append(button);
+      const toggle = document.createElement('button');
+      toggle.className = `rail-visibility-toggle visibility-toggle${visible ? '' : ' is-off'}`;
+      toggle.type = 'button';
+      toggle.dataset.toggleObject = id;
+      toggle.setAttribute('aria-pressed', String(visible));
+      toggle.setAttribute('aria-label', `${visible ? 'Скрыть' : 'Вернуть'} объект «${detail.title}» на карте`);
+      toggle.title = visible ? 'Скрыть на карте' : 'Вернуть на карту';
+      toggle.innerHTML = visibilityIcon(visible);
+      toggle.addEventListener('click', () => toggleObjectVisibility(id));
+      row.append(button, toggle);
+      rail.append(row);
     });
     const totalOutput = document.querySelector('[data-object-total]');
-    if (totalOutput) totalOutput.textContent = String(rail.children.length);
+    if (totalOutput) totalOutput.textContent = String(getVisibleObjectIds().length);
     updateCounter();
+  }
+
+  function renderCustomBuilder() {
+    if (!customCatalog || !customEditor) return;
+    const placedIds = Object.keys(details).filter(id => state.customLayout[id]?.placed);
+    if (!state.customSelected || !state.customLayout[state.customSelected]?.placed) {
+      state.customSelected = placedIds[0] || null;
+    }
+    customCatalog.innerHTML = '';
+    Object.entries(details).forEach(([id, detail]) => {
+      const placed = Boolean(state.customLayout[id]?.placed);
+      const row = document.createElement('div');
+      row.className = `custom-catalog-row ${placed ? 'is-placed' : 'is-available'}${state.customSelected === id ? ' is-selected' : ''}`;
+      row.dataset.objectId = id;
+      const select = document.createElement('button');
+      select.type = 'button';
+      select.className = `custom-catalog-item custom-catalog-select${state.customSelected === id ? ' is-selected' : ''}`;
+      select.dataset.object = id;
+      select.disabled = !placed;
+      select.setAttribute('aria-disabled', String(!placed));
+      select.setAttribute('aria-pressed', String(placed));
+      select.innerHTML = `<span>${detail.number}</span><strong>${detail.short}</strong>`;
+      select.addEventListener('click', () => selectCustomObject(id));
+      const toggle = document.createElement('button');
+      toggle.type = 'button';
+      toggle.className = `custom-catalog-toggle visibility-toggle${placed ? '' : ' is-off'}`;
+      toggle.dataset.customToggle = id;
+      toggle.setAttribute('aria-pressed', String(placed));
+      toggle.setAttribute('aria-label', `${placed ? 'Убрать' : 'Добавить'} объект «${detail.title}»`);
+      toggle.innerHTML = `<span aria-hidden="true">${placed ? '−' : '+'}</span>`;
+      toggle.addEventListener('click', () => toggleObjectVisibility(id));
+      row.append(select, toggle);
+      customCatalog.append(row);
+    });
+    renderCustomEditor();
+  }
+
+  function renderCustomEditor() {
+    if (!customEditor) return;
+    const object = state.customSelected ? state.customLayout[state.customSelected] : null;
+    customEditor.innerHTML = '';
+    if (!object?.placed) {
+      customEditor.className = 'custom-editor custom-empty is-empty';
+      customEditor.innerHTML = '<p><strong>Пустой участок</strong><span>Добавь объекты кнопками выше. Положение и размеры сохранятся автоматически.</span></p>';
+      const reset = document.createElement('button');
+      reset.type = 'button';
+      reset.className = 'custom-layout-reset';
+      reset.dataset.action = 'reset-custom';
+      reset.textContent = 'Очистить сохранённую схему';
+      reset.disabled = !getVisibleObjectIds().length;
+      reset.addEventListener('click', resetCustomLayout);
+      customEditor.append(reset);
+      return;
+    }
+    const detail = details[object.detail];
+    const limits = customSizeLimits[object.detail] || [1,20];
+    customEditor.className = 'custom-editor has-selection';
+    customEditor.innerHTML = `
+      <div class="custom-editor-title"><span>${detail.number}</span><strong>${detail.title}</strong></div>
+      <div class="custom-editor-fields custom-size-controls">
+        <label><span>Ширина, м</span><input type="number" inputmode="decimal" data-size-axis="w" min="${limits[0]}" max="${Math.min(limits[1], SITE.width)}" step="0.5" value="${object.w}"></label>
+        <label><span>Длина, м</span><input type="number" inputmode="decimal" data-size-axis="h" min="${limits[0]}" max="${Math.min(limits[1], SITE.height)}" step="0.5" value="${object.h}"></label>
+      </div>
+      <small>X ${formatDecimal(object.x)} · Y ${formatDecimal(object.y)} м · изменения сохраняются автоматически</small>`;
+    customEditor.querySelectorAll('[data-size-axis]').forEach(input => {
+      input.addEventListener('input', () => updateCustomSize(object.detail, input, false));
+      input.addEventListener('change', () => updateCustomSize(object.detail, input, true));
+    });
+  }
+
+  function selectCustomObject(id) {
+    const object = state.customLayout[id];
+    if (!isCustomVariant() || !object?.placed) return;
+    state.active = null;
+    state.customSelected = id;
+    drawer.classList.remove('is-open');
+    renderCustomBuilder();
+    applySelection();
+    mapStatus.textContent = `${details[id].short}: перетащи объект на карте или задай его размер справа`;
+    history.replaceState(null, '', '#custom');
+  }
+
+  function toggleObjectVisibility(id) {
+    if (!details[id]) return;
+    const custom = isCustomVariant();
+    let nowVisible;
+    if (custom) {
+      const object = state.customLayout[id];
+      object.placed = !object.placed;
+      nowVisible = object.placed;
+      state.active = null;
+      state.customSelected = nowVisible ? id : (state.customSelected === id ? null : state.customSelected);
+      drawer.classList.remove('is-open');
+    } else {
+      const hidden = hiddenObjects();
+      if (hidden.has(id)) {
+        hidden.delete(id);
+        nowVisible = true;
+      } else {
+        hidden.add(id);
+        nowVisible = false;
+      }
+    }
+    if (!nowVisible && state.active === id) closeDetail(false);
+    const returnedToPlan = !custom && !nowVisible && state.viewMode === 'aerial';
+    if (returnedToPlan) {
+      state.viewMode = 'plan';
+      syncViewModeButtons();
+    }
+    savePlannerState();
+    renderMap();
+    syncViewModeButtons();
+    if (custom) {
+      history.replaceState(null, '', '#custom');
+      if (nowVisible) mapStatus.textContent = `${details[id].short}: перетащи объект на карте или задай его размер справа`;
+    } else if (!nowVisible) {
+      history.replaceState(null, '', `#${state.variant}`);
+    }
+    showToast(returnedToPlan
+      ? `${details[id].short} скрыт · включена схема без фоторендера`
+      : nowVisible
+      ? `${details[id].short} ${custom ? 'добавлен на схему' : 'снова показан'}`
+      : `${details[id].short} ${custom ? 'убран со схемы' : 'скрыт на карте'}`);
+  }
+
+  function resetCustomLayout() {
+    if (!window.confirm('Очистить свободную планировку? Объекты можно будет добавить заново.')) return;
+    Object.values(state.customLayout).forEach(object => { object.placed = false; });
+    state.active = null;
+    state.customSelected = null;
+    state.measurePoints = [];
+    closeDetail(false);
+    savePlannerState();
+    renderMap();
+    fitMap();
+    history.replaceState(null, '', '#custom');
+    showToast('Свободная планировка очищена');
   }
 
   function openDetail(id, updateHash = true) {
     const detail = details[id];
     if (!detail) return;
+    const object = getObjectRecord(id);
+    if (isCustomVariant() && !object) {
+      showToast('Сначала добавь объект на свободную схему');
+      return;
+    }
     state.active = id;
-    state.seen.add(id);
+    if (isCustomVariant()) state.customSelected = id;
+    state.seenByVariant[state.variant].add(id);
     drawer.querySelector('[data-detail-number]').textContent = detail.number;
     drawer.querySelector('[data-detail-kicker]').textContent = detail.kicker;
     drawer.querySelector('[data-detail-title]').textContent = detail.title;
     drawer.querySelector('[data-detail-lead]').textContent = detail.lead;
-    const object = variants[state.variant].objects.find(item => item.detail === id);
-    const fire = id === 'firepit' ? variants[state.variant].firepit : null;
-    const area = object ? Math.round(object.w * object.h * 10) / 10 : fire ? Math.round(Math.PI * fire.r * fire.r * 10) / 10 : '—';
-    const primarySize = object?.dims || (object ? `${object.w} × ${object.h} м` : fire ? `Ø ${fire.r * 2} м` : '—');
-    const centerX = object ? object.x + object.w / 2 : fire?.x;
-    const centerY = object ? object.y + object.h / 2 : fire?.y;
-    drawer.querySelector('[data-detail-metrics]').innerHTML = [
-      [primarySize, 'габарит'],
-      [`${area} м²`, 'площадь зоны'],
-      [`X ${centerX?.toFixed(1).replace('.', ',')} · Y ${centerY?.toFixed(1).replace('.', ',')}`, 'центр привязки']
-    ].map(([value,label]) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join('');
+    renderDetailMetrics(id, object);
+    renderCustomSizeEditor(id, object);
     drawer.querySelector('[data-detail-why]').innerHTML = detail.why.map(item => `<li>${item}</li>`).join('');
     drawer.querySelector('[data-detail-3d]').innerHTML = detail.in3d.map(item => `<li>${item}</li>`).join('');
     drawer.querySelector('[data-detail-materials]').innerHTML = detail.materials.map(([name,color]) => `<div class="material" style="--swatch:${color}"><span>${name}</span></div>`).join('');
     drawer.classList.add('is-open');
     drawer.setAttribute('aria-hidden','false');
+    if (isCustomVariant()) renderCustomEditor();
     applySelection();
     updateCounter();
     if (updateHash) history.replaceState(null, '', `#${state.variant}/${id}`);
+  }
+
+  const formatDecimal = value => Number(value).toFixed(1).replace(/,0$|\.0$/, '').replace('.', ',');
+
+  function renderDetailMetrics(id, object = getObjectRecord(id)) {
+    if (!object) return;
+    const circleArea = object.shape === 'circle' ? Math.PI * object.w * object.h / 4 : null;
+    const area = Math.round((circleArea ?? object.w * object.h) * 10) / 10;
+    const primarySize = isCustomVariant()
+      ? `${formatDecimal(object.w)} × ${formatDecimal(object.h)} м`
+      : object.dims || (object.shape === 'circle' ? `Ø ${formatDecimal(object.w)} м` : `${formatDecimal(object.w)} × ${formatDecimal(object.h)} м`);
+    const centerX = object.x + object.w / 2;
+    const centerY = object.y + object.h / 2;
+    drawer.querySelector('[data-detail-metrics]').innerHTML = [
+      [primarySize, 'габарит'],
+      [`${formatDecimal(area)} м²`, 'площадь зоны'],
+      [`X ${formatDecimal(centerX)} · Y ${formatDecimal(centerY)}`, 'центр привязки']
+    ].map(([value,label]) => `<div class="metric"><strong>${value}</strong><span>${label}</span></div>`).join('');
+  }
+
+  function renderCustomSizeEditor(id, object) {
+    drawer.querySelector('.custom-size-editor')?.remove();
+    if (!isCustomVariant() || !object) return;
+    const limits = customSizeLimits[id] || [1,20];
+    const editor = document.createElement('fieldset');
+    editor.className = 'custom-size-editor';
+    editor.innerHTML = `
+      <legend>Размер объекта</legend>
+      <div class="custom-size-controls">
+        <label><span>Ширина, м</span><input type="number" inputmode="decimal" data-size-axis="w" min="${limits[0]}" max="${Math.min(limits[1], SITE.width)}" step="0.5" value="${object.w}"></label>
+        <label><span>Длина, м</span><input type="number" inputmode="decimal" data-size-axis="h" min="${limits[0]}" max="${Math.min(limits[1], SITE.height)}" step="0.5" value="${object.h}"></label>
+      </div>
+      <small>Размер и координаты сохраняются в этом браузере.</small>`;
+    const metrics = drawer.querySelector('[data-detail-metrics]');
+    metrics.insertAdjacentElement('afterend', editor);
+    editor.querySelectorAll('[data-size-axis]').forEach(input => {
+      input.addEventListener('input', () => updateCustomSize(id, input, false));
+      input.addEventListener('change', () => updateCustomSize(id, input, true));
+    });
+  }
+
+  function updateCustomSize(id, input, commit) {
+    const object = state.customLayout[id];
+    if (!isCustomVariant() || !object?.placed) return;
+    const value = Number(String(input.value).replace(',', '.'));
+    if (!Number.isFinite(value)) return;
+    const min = Number(input.min);
+    const max = Number(input.max);
+    const next = Math.max(min, Math.min(max, value));
+    const previousX = object.x;
+    const previousY = object.y;
+    object[input.dataset.sizeAxis] = next;
+    clampCustomObject(object);
+    const shiftedInside = previousX !== object.x || previousY !== object.y;
+    if (shiftedInside) input.dataset.shiftedInside = 'true';
+    const mapObject = plot.querySelector(`[data-custom-object="${id}"]`);
+    if (mapObject) {
+      mapObject.style.cssText = objectStyle(object);
+      const dims = mapObject.querySelector('.object-label small');
+      if (dims) dims.textContent = `${formatDecimal(object.w)} × ${formatDecimal(object.h)} м`;
+    }
+    renderDetailMetrics(id, object);
+    savePlannerState();
+    if (commit) {
+      input.value = String(next);
+      drawer.querySelectorAll(`[data-size-axis="${input.dataset.sizeAxis}"]`).forEach(peer => {
+        if (peer !== input) peer.value = String(next);
+      });
+      renderCustomEditor();
+      showToast(input.dataset.shiftedInside === 'true' ? 'Размер сохранён · объект сдвинут внутрь участка' : 'Размер объекта сохранён');
+    }
   }
 
   function closeDetail(updateHash = true) {
     state.active = null;
     drawer.classList.remove('is-open');
     drawer.setAttribute('aria-hidden','false');
+    if (isCustomVariant()) renderCustomEditor();
     applySelection();
     if (updateHash) history.replaceState(null, '', `#${state.variant}`);
   }
 
+  function setCustomPanel(open) {
+    const expanded = Boolean(open) && isCustomVariant();
+    dashboard.classList.toggle('is-custom-panel-open', expanded);
+    if (!customPanelToggle) return;
+    customPanelToggle.setAttribute('aria-expanded', String(expanded));
+    customPanelToggle.textContent = expanded ? 'Свернуть панель ↓' : 'Объекты и размеры ↑';
+  }
+
   function applySelection() {
-    document.querySelectorAll('[data-object]').forEach(el => el.classList.toggle('is-active', Boolean(state.active) && el.dataset.object === state.active));
+    const selected = isCustomVariant() ? state.customSelected : state.active;
+    document.querySelectorAll('[data-object]').forEach(el => el.classList.toggle('is-active', Boolean(selected) && el.dataset.object === selected));
   }
 
   function updateCounter() {
-    const total = rail.children.length;
-    const seenPresent = [...state.seen].filter(id => [...rail.children].some(el => el.dataset.object === id)).length;
+    const visibleIds = getVisibleObjectIds();
+    const total = visibleIds.length;
+    const seenPresent = visibleIds.filter(id => state.seenByVariant[state.variant].has(id)).length;
     document.querySelector('[data-open-count]').textContent = `${String(seenPresent).padStart(2,'0')} / ${String(total).padStart(2,'0')}`;
   }
 
   function setVariant(id, updateHash = true) {
+    id = normalizeVariantId(id);
     if (!variants[id]) return;
     state.variant = id;
+    setCustomPanel(false);
+    state.viewModeRequest += 1;
     state.active = null;
     document.querySelectorAll('[data-variant]').forEach(button => {
-      const active = button.dataset.variant === id;
+      const active = normalizeVariantId(button.dataset.variant) === id;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-selected', String(active));
     });
     closeDetail(false);
     state.measurePoints = [];
+    if (isCustomVariant() && state.viewMode === 'aerial') {
+      state.viewMode = 'plan';
+    }
+    syncViewModeButtons();
     renderMap();
     fitMap();
+    if (isCustomVariant()) {
+      mapStatus.textContent = 'Свободная схема: добавь объект справа и перетаскивай его по участку';
+    }
     if (updateHash) history.replaceState(null, '', `#${id}`);
   }
 
@@ -332,7 +707,8 @@
   }
 
   function setScale(next) {
-    state.scale = Math.min(2.8, Math.max(.5, next));
+    const maxScale = state.viewMode === 'aerial' ? 1.7 : 2.8;
+    state.scale = Math.min(maxScale, Math.max(.5, next));
     renderTransform();
   }
 
@@ -351,20 +727,61 @@
   }
 
   function nextObject() {
-    const ids = [...rail.children].map(el => el.dataset.object);
-    const current = Math.max(0, ids.indexOf(state.active));
-    openDetail(ids[(current + 1) % ids.length]);
+    const ids = getVisibleObjectIds();
+    if (!ids.length) {
+      showToast('На схеме пока нет объектов');
+      return;
+    }
+    const current = ids.indexOf(state.active);
+    const next = ids[(current + 1 + ids.length) % ids.length];
+    openAndFocus(next, { message:'Следующий объект показан на карте' });
   }
 
-  function setViewMode(mode) {
+  async function setViewMode(mode) {
+    const requestId = ++state.viewModeRequest;
+    if (isCustomVariant() && mode === 'aerial') {
+      state.viewMode = 'plan';
+      syncViewModeButtons();
+      showToast('Для свободной расстановки доступна точная схема');
+      return;
+    }
+    if (!isCustomVariant() && mode === 'aerial' && hiddenObjects().size) {
+      state.viewMode = 'plan';
+      syncViewModeButtons();
+      showToast('Верни скрытые объекты, чтобы открыть исходный фоторендер');
+      return;
+    }
+    if (mode === 'aerial') {
+      const image = plot.querySelector('.aerial-photo');
+      if (image && !image.complete) {
+        const requestedVariant = state.variant;
+        showToast('Загружаем фоторендер…');
+        try { await image.decode(); } catch { /* Browser may still display a decoded fallback. */ }
+        if (state.variant !== requestedVariant || requestId !== state.viewModeRequest) return;
+      }
+    }
     state.viewMode = mode === 'aerial' ? 'aerial' : 'plan';
+    syncViewModeButtons();
+    plot.classList.toggle('is-aerial', state.viewMode === 'aerial');
+    if (state.viewMode === 'aerial' && state.scale > 1.7) setScale(1.7);
+    showToast(state.viewMode === 'aerial' ? 'Включён вид с высоты' : 'Включена точная схема');
+  }
+
+  function syncViewModeButtons() {
     document.querySelectorAll('[data-view-mode]').forEach(button => {
       const active = button.dataset.viewMode === state.viewMode;
       button.classList.toggle('is-active', active);
       button.setAttribute('aria-pressed', String(active));
+      const aerialButton = button.dataset.viewMode === 'aerial';
+      const unavailable = aerialButton && (isCustomVariant() || hiddenObjects().size > 0);
+      button.classList.toggle('is-unavailable', unavailable);
+      button.setAttribute('aria-disabled', String(unavailable));
+      button.title = unavailable
+        ? isCustomVariant()
+          ? 'В свободном режиме используется точная схема'
+          : 'Верните скрытые объекты, чтобы открыть исходный фоторендер'
+        : '';
     });
-    plot.classList.toggle('is-aerial', state.viewMode === 'aerial');
-    showToast(state.viewMode === 'aerial' ? 'Включён вид с высоты' : 'Включена точная схема');
   }
 
   function toggleMeasure() {
@@ -376,7 +793,9 @@
     viewport.classList.toggle('is-measuring', state.measureMode);
     mapStatus.textContent = state.measureMode
       ? 'Линейка: поставь две точки на участке'
-      : 'Зажми ЛКМ и двигай · колесо меняет масштаб';
+      : isCustomVariant()
+        ? 'Свободная схема: выбери объект справа и перетаскивай его по участку'
+        : 'Зажми ЛКМ и двигай · колесо меняет масштаб';
     renderMeasure();
   }
 
@@ -436,18 +855,48 @@
   }
 
   function focusSelected() {
-    if (!state.active) return;
-    const object = variants[state.variant].objects.find(item => item.detail === state.active);
-    const fire = state.active === 'firepit' ? variants[state.variant].firepit : null;
-    const cx = object ? object.x + object.w / 2 : fire?.x;
-    const cy = object ? object.y + object.h / 2 : fire?.y;
-    if (cx == null || cy == null) return;
+    focusObject(state.active);
+  }
+
+  function focusObject(id, message = 'Объект показан крупнее') {
+    if (!id || !isObjectVisible(id)) {
+      showToast('Объект сейчас скрыт на карте');
+      return;
+    }
+    const object = getObjectRecord(id);
+    if (!object) return;
+    const cx = object.x + object.w / 2;
+    const cy = object.y + object.h / 2;
+    clearTimeout(focusObject.timer);
+    const reduceMotion = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    stage.style.transition = reduceMotion ? 'none' : 'transform 460ms cubic-bezier(.22,.78,.28,1)';
     state.scale = 1.65;
     const unit = stage.offsetWidth / SITE.width;
     state.x = -(cx - SITE.width / 2) * unit * state.scale;
     state.y = (cy - SITE.height / 2) * unit * state.scale;
-    renderTransform();
-    showToast('Объект показан крупнее');
+    requestAnimationFrame(renderTransform);
+    focusObject.timer = setTimeout(() => { stage.style.transition = ''; }, reduceMotion ? 0 : 500);
+    showToast(message);
+  }
+
+  function startTour() {
+    openAndFocus('house', { reveal:true, message:'Начинаем с сезонного дома' });
+  }
+
+  function openAndFocus(id, { reveal = false, message = 'Объект показан крупнее' } = {}) {
+    if (!details[id]) return;
+    if (!isObjectVisible(id)) {
+      if (!reveal) {
+        showToast('Объект сейчас скрыт на карте');
+        return;
+      }
+      if (isCustomVariant()) state.customLayout[id].placed = true;
+      else hiddenObjects().delete(id);
+      savePlannerState();
+      renderMap();
+    }
+    openDetail(id);
+    focusObject(id, message);
   }
 
   async function copyCurrentLink() {
@@ -461,9 +910,13 @@
 
   function applyHash() {
     const [variantId, objectId] = location.hash.replace(/^#/,'').split('/');
-    const chosen = variants[variantId] ? variantId : 'open-lawn';
+    const normalized = normalizeVariantId(variantId);
+    const chosen = variants[normalized] ? normalized : 'open-lawn';
     setVariant(chosen, false);
-    if (objectId && details[objectId]) openDetail(objectId, false);
+    if (objectId && details[objectId] && isObjectVisible(objectId)) {
+      if (chosen === 'custom') selectCustomObject(objectId);
+      else openDetail(objectId, false);
+    }
   }
 
   document.querySelectorAll('[data-variant]').forEach(button => button.addEventListener('click', () => setVariant(button.dataset.variant)));
@@ -483,6 +936,17 @@
   });
   document.querySelector('[data-action="print"]').addEventListener('click', () => window.print());
   document.querySelector('[data-action="measure"]').addEventListener('click', toggleMeasure);
+  document.querySelector('[data-action="tour"]')?.addEventListener('click', startTour);
+  customPanelToggle?.addEventListener('click', () => {
+    setCustomPanel(!dashboard.classList.contains('is-custom-panel-open'));
+  });
+  customBuilder?.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && dashboard.classList.contains('is-custom-panel-open')) {
+      event.stopPropagation();
+      setCustomPanel(false);
+      customPanelToggle?.focus();
+    }
+  });
   document.querySelector('[data-action="close-detail"]').addEventListener('click', () => closeDetail());
   document.querySelector('[data-action="next-object"]').addEventListener('click', nextObject);
   document.querySelector('[data-action="focus-selected"]').addEventListener('click', focusSelected);
@@ -502,7 +966,9 @@
     mapStatus.textContent = `Координаты: X ${x.toFixed(1).replace('.', ',')} · Y ${y.toFixed(1).replace('.', ',')} м`;
   });
   plot.addEventListener('pointerleave', () => {
-    if (!state.measureMode && !state.drag) mapStatus.textContent = 'Зажми ЛКМ и двигай · колесо меняет масштаб';
+    if (!state.measureMode && !state.drag) mapStatus.textContent = isCustomVariant()
+      ? 'Свободная схема: добавь объект справа и перетаскивай его по участку'
+      : 'Зажми ЛКМ и двигай · колесо меняет масштаб';
   });
 
   viewport.addEventListener('wheel', event => {
@@ -514,7 +980,22 @@
     if (state.measureMode) return;
     if (event.target.closest('.map-controls, label, input')) return;
     if (event.pointerType === 'mouse' && event.button !== 0) return;
+    stage.style.transition = '';
+    const customTarget = isCustomVariant() ? event.target.closest('[data-custom-object]') : null;
+    if (customTarget) {
+      const object = state.customLayout[customTarget.dataset.customObject];
+      if (!object?.placed) return;
+      selectCustomObject(object.detail);
+      event.preventDefault();
+      state.drag = {
+        kind:'object', targetId:object.detail, targetElement:customTarget,
+        pointerId:event.pointerId, clientX:event.clientX, clientY:event.clientY,
+        objectX:object.x, objectY:object.y, moved:false
+      };
+      return;
+    }
     state.drag = {
+      kind:'map',
       pointerId:event.pointerId,
       clientX:event.clientX,
       clientY:event.clientY,
@@ -533,19 +1014,42 @@
     }
     if (!state.drag.moved) return;
     event.preventDefault();
-    state.x = state.drag.x + deltaX;
-    state.y = state.drag.y + deltaY;
-    renderTransform();
+    if (state.drag.kind === 'object') {
+      const object = state.customLayout[state.drag.targetId];
+      const rect = plot.getBoundingClientRect();
+      object.x = state.drag.objectX + deltaX / rect.width * SITE.width;
+      object.y = state.drag.objectY - deltaY / rect.height * SITE.height;
+      clampCustomObject(object);
+      state.drag.targetElement.style.cssText = objectStyle(object);
+      mapStatus.textContent = `${details[object.detail].short}: X ${formatDecimal(object.x)} · Y ${formatDecimal(object.y)} м`;
+    } else {
+      state.x = state.drag.x + deltaX;
+      state.y = state.drag.y + deltaY;
+      renderTransform();
+    }
   });
   viewport.addEventListener('pointerup', event => {
     if (!state.drag || event.pointerId !== state.drag.pointerId) return;
-    state.suppressClick = Boolean(state.drag?.moved);
+    const finishedDrag = state.drag;
+    state.suppressClick = Boolean(finishedDrag.moved);
     if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
     state.drag = null;
+    if (finishedDrag.kind === 'object' && finishedDrag.moved) {
+      savePlannerState();
+      if (state.customSelected === finishedDrag.targetId) {
+        renderDetailMetrics(finishedDrag.targetId);
+        renderCustomEditor();
+      }
+      showToast('Новое положение сохранено');
+    }
     setTimeout(() => { state.suppressClick = false; }, 0);
   });
   viewport.addEventListener('pointercancel', event => {
     if (viewport.hasPointerCapture(event.pointerId)) viewport.releasePointerCapture(event.pointerId);
+    if (state.drag?.kind === 'object' && state.drag.moved) {
+      savePlannerState();
+      if (state.customSelected === state.drag.targetId) renderCustomEditor();
+    }
     state.drag = null;
   });
   viewport.addEventListener('dragstart', event => event.preventDefault());
@@ -554,7 +1058,9 @@
     if (event.key === '-') setScale(state.scale - .15);
     if (event.key === '0') fitMap();
     if (event.key === 'Escape') {
-      if (viewport.classList.contains('is-expanded')) {
+      if (dashboard.classList.contains('is-custom-panel-open')) {
+        setCustomPanel(false);
+      } else if (viewport.classList.contains('is-expanded')) {
         setExpanded(false);
       } else if (state.measureMode) toggleMeasure();
       else closeDetail();
@@ -563,5 +1069,6 @@
   window.addEventListener('hashchange', applyHash);
   window.addEventListener('resize', () => renderMap());
 
+  restorePlannerState();
   applyHash();
 })();
